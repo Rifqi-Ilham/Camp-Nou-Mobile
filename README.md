@@ -1,3 +1,20 @@
+# Tugas 8: Flutter Navigation, Layouts, Forms, and Input Elements
+Nama: Muhammad Rifqi Ilham  
+Kelas: PBP-E  
+NPM: 2406495483
+
+## Jelaskan perbedaan antara Navigator.push() dan Navigator.pushReplacement() pada Flutter. Dalam kasus apa sebaiknya masing-masing digunakan pada aplikasi Football Shop kamu?
+Navigator.push() menambahkan suatu route baru ke dalam stack navigasi yang dikelola oleh Navigator. Dengan demikian, halaman baru akan ditampilkan di atas halaman sebelumnya, dan pengguna masih dapat kembali ke halaman sebelumnya menggunakan tombol back. Sementara itu, Navigator.pushReplacement() menghapus route yang sedang aktif dari stack dan menggantinya dengan route baru. Hal ini menyebabkan halaman lama dihapus dari stack, sehingga ketika pengguna menekan tombol back, mereka tidak akan kembali ke halaman sebelumnya.
+
+## Bagaimana kamu memanfaatkan hierarchy widget seperti Scaffold, AppBar, dan Drawer untuk membangun struktur halaman yang konsisten di seluruh aplikasi?
+Saya menggunakan Scaffold sebagai kerangka dasar setiap halaman agar memiliki struktur yang konsisten, AppBar untuk menampilkan judul dan warna utama aplikasi, serta Drawer untuk menyediakan navigasi antar halaman utama. Dengan memanfaatkan hierarchy widget, setiap halaman pada aplikasi memiliki tampilan dan navigasi yang konsisten di seluruh aplikasi.
+
+## Dalam konteks desain antarmuka, apa kelebihan menggunakan layout widget seperti Padding, SingleChildScrollView, dan ListView saat menampilkan elemen-elemen form? Berikan contoh penggunaannya dari aplikasi kamu.
+Kelebihan dalam menggunakan layout widget seperti Padding, SiingleChildScrollView dan ListView dapat membuat layout aplikasi kita bisa menjadi lebih rapi, responsif dan fleksibel di berbagai ukuran layar. Seperti yang diterapkan di form, Padding digunakan di setiap field input agar ada jarak pada field. Lalu, SingheChildScrollView digunakan agar halaman bisa di scroll jika kontennya tinggi. Sedangkan ListView belum diimplementasikan disini, namun nantinya bisa diimplementasikan dalam penampilan produk. Sehingga, dengan menggunakan layout widget, tampilan form menjadi lebih rapi dan nyaman saat digunakan oleh user.
+
+## Bagaimana kamu menyesuaikan warna tema agar aplikasi Football Shop memiliki identitas visual yang konsisten dengan brand toko?
+Dengan menggunakan primary color consisten melalui ThemeData pada MaeterialApp, dan karena saya menggaung tema toko barcelona, saya memilih warna biru gelap seperti pada projek django sebelumnya. Warna ini digunakan secara konsisten di Appbar, ElevatedButton, Drawheader serta Icon dan highlight penting lainnya, sehingga aplikasi secara keseluruhan menjadi lebih senada.
+
 # Tugas 7: Elemen Dasar Flutter
 Nama: Muhammad Rifqi Ilham  
 Kelas: PBP-E  
