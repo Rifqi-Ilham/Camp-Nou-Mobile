@@ -1,3 +1,45 @@
+# Tugas 9: Integrasi Layanan Web Django dengan Aplikasi Flutter
+Nama: Muhammad Rifqi Ilham  
+Kelas: PBP-E  
+NPM: 2406495483
+
+## jelaskan mengapa kita perlu membuat model Dart saat mengambil/mengirim data JSON? Apa konsekuensinya jika langsung memetakan Map<String, dynamic> tanpa model (terkait validasi tipe, null-safety, maintainability)?
+kita perlu membuat model dart supaya kode kita bisa menjadi lebih aman, robust, dan maintanable. Kode akan lebih secured karena dart yang merupakan bahasa pemrograman yang strict, akan men-compile dan mengecek error yang ada. Selain itu, ia juga membuat kode kita menjadi lebih terstruktur, dan mudah dibaca. Kita juga bisa menggunakan fitur seperti null safety.
+
+##  Apa fungsi package http dan CookieRequest dalam tugas ini? Jelaskan perbedaan peran http vs CookieRequest.
+cookieRequest disini berperan sembagai jembatan antara flutter dan django, dimana ia menyimpan session cookie, dan juga mengatur login, logout, dan CSRF token. Perbedaan antara cookieRequest dengan HTTP adalah http biasa tidak menyimpan session atau cookie, sehingga login django tidak akan bertahan, dan setiap request setelah login akan dianggap AnonymousUser. 
+
+##  Jelaskan mengapa instance CookieRequest perlu untuk dibagikan ke semua komponen di aplikasi Flutter.
+Karena CookieRequest menyimpan session django dan harus digunakan oleh semua halaman agar status login dipertahankan dan request dikirim oleh user yang sama.
+
+##  Jelaskan konfigurasi konektivitas yang diperlukan agar Flutter dapat berkomunikasi dengan Django. Mengapa kita perlu menambahkan 10.0.2.2 pada ALLOWED_HOSTS, mengaktifkan CORS dan pengaturan SameSite/cookie, dan menambahkan izin akses internet di Android? Apa yang akan terjadi jika konfigurasi tersebut tidak dilakukan dengan benar?
+Flutter berkomunikasi dengan django melalui address khusus yakni 10.0.2.2, sehingga address ini harus kita tambahkan di ALLOWED_HOSTS. Namun masalahnya, Django menganggap Flutter web sebagai origin yang berbeda, sehingga perlu kita aktifkan CORS agar flutter bisa mengirim request ke django. Flutter juga perlu untuk bisa mengakses session cookie untuk login, agar tidak terdeteksi sebagai cross-site, kita konfigurasi juga CSRF di settings.py & kita tambahkan izin internet di Flutter agar flutter android bisa mengakses internet.
+
+##  Jelaskan mekanisme pengiriman data mulai dari input hingga dapat ditampilkan pada Flutter.
+Pertama, user mengisi form dan mengirim data, disini flutter akan mengambil semua input, membungkus data itu menjadi JSON, lalu mengirim json ke django, django akan menerima POST request berisi JSON dan di decode menjadi dictionary. Setelah itu, Django akan membuat model baru dan mengisi field berdasarkan JSON dari flutter. Apabila sukses, flutter akan mengirim GET request ke django, dan django akan mengembalikan kembali JSON yang berisi data tersebut, lalu dilakukan looping dari setiap object JSON di flutter, mengubahnya menjadi objek Dart, dan disimpan ke list, sehingga data bisa ditampilkan
+
+## Jelaskan mekanisme autentikasi dari login, register, hingga logout. Mulai dari input data akun pada Flutter ke Django hingga selesainya proses autentikasi oleh Django dan tampilnya menu pada Flutter.
+Pertama, user mengisi form register dan membuat akun, disini flutter akan menyiapkan form dan mengirim POST request. Django akan menerima request register dan membuat akun baru. Apabila berhasil, Flutter akan menerima JSON yang berisi status yang sukses. Setelah akun berhasil dibuat, user bisa melakukan login dengan memasukan username & password, lalu Flutter akan kembali mengirim POST ke django, disini CookieRequest akan secara otomatis mengaktifkan session management & Cookie Persistence. Django akan memverifikasi username & password, apabila benar, maka Django akan membuat session dan mengirim sessionid cookie ke flutter. Setelah login sukses, akan ditampilkan nama user di UI dan dikirim user_id ke django, sehingga user bisa berhasil masuk ke menu. Mekanisme autentikasi disini memastikan bahwa django tahu user mana yang mengakses sesi tersebut. Lalu untuk logout, user akan memilih logout dan flutter akan memanggil logout, setelah itu Django akan menghapus session, dan mengirim cookie sessionid yang kosong. Setelahnya, flutter akan kembali ke halaman login.
+
+## Jelaskan bagaimana cara kamu mengimplementasikan checklist di atas secara step-by-step! (bukan hanya sekadar mengikuti tutorial).
+berikut adalah langkah-langkah saya dalam menyelesaikan checklist:
+1. membuat django-app baru bernama authentication, lalu menambahkannya ke settings.py
+2. menginstall corsheaders dengan pip, menambahkan ke list requirements, lalu melakukan konfigurasinya di settings.py
+3. membuat fungsi login & register di views.py django-app authentication, lalu melakukan routing
+4. membuat tampilan login dan register dengan membuat login.dart dan register.dart
+5. menginstall package provider dan pbp_django_auth dan memodifikasi main.dart 
+6. membuat endpoint khusus untuk flutter dengan fungsi create_flutter, lalu melakukan routing 
+7. menambahkan depedensi http, lalu mengizinkan akses internet di androidManifest.xml, serta membuat fungsi proxy_image untuk thumbnail
+8. menambahkan tampilan dart untuk product_entry_card.dart, product_entry_list.dart & product_detail.dart
+
+
+
+
+
+
+
+
+
 # Tugas 8: Flutter Navigation, Layouts, Forms, and Input Elements
 Nama: Muhammad Rifqi Ilham  
 Kelas: PBP-E  

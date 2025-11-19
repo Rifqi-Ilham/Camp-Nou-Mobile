@@ -1,5 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:campnou_mobile/widgets/left_drawer.dart';
+import 'package:campnou_mobile/screens/menu.dart';
 
 class ProductFormPage extends StatefulWidget {
   const ProductFormPage({super.key});
@@ -33,6 +37,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    // ⬇️ CookieRequest untuk Flutter ↔ Django Session Login
+    final request = context.watch<CookieRequest>();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Form Tambah Produk"),
@@ -55,15 +62,13 @@ class _ProductFormPageState extends State<ProductFormPage> {
                     borderRadius: BorderRadius.circular(5.0),
                   ),
                 ),
-                maxLength: 255, // ✅ sesuai max_length Django
+                maxLength: 255,
                 onChanged: (value) => setState(() => _name = value),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return "Nama produk tidak boleh kosong!";
                   } else if (value.length < 3) {
                     return "Nama produk minimal 3 karakter!";
-                  } else if (value.length > 255) {
-                    return "Nama produk tidak boleh lebih dari 255 karakter!";
                   }
                   return null;
                 },
@@ -88,7 +93,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   final price = int.tryParse(value);
                   if (price == null) return "Harga harus berupa angka!";
                   if (price <= 0) return "Harga harus lebih dari 0!";
-                  if (price > 1000000000) return "Harga terlalu besar!";
                   return null;
                 },
               ),
@@ -120,7 +124,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
               // === DESCRIPTION ===
               TextFormField(
                 maxLines: 4,
-                maxLength: 1000, // ✅ batas panjang teks
+                maxLength: 1000,
                 decoration: InputDecoration(
                   labelText: "Deskripsi Produk",
                   border: OutlineInputBorder(
@@ -133,8 +137,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
                     return "Deskripsi tidak boleh kosong!";
                   } else if (value.length < 10) {
                     return "Deskripsi minimal 10 karakter!";
-                  } else if (value.length > 1000) {
-                    return "Deskripsi terlalu panjang!";
                   }
                   return null;
                 },
@@ -148,7 +150,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                     borderRadius: BorderRadius.circular(5.0),
                   ),
                 ),
-                initialValue: _category,
+                value: _category,
                 items: _categories
                     .map((cat) => DropdownMenuItem(
                           value: cat,
@@ -183,44 +185,52 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 value: _isFeatured,
                 onChanged: (value) => setState(() => _isFeatured = value),
               ),
+
               const SizedBox(height: 20),
 
-              // === SAVE BUTTON ===
+              // === SAVE BUTTON WITH DJANGO POST ===
               Center(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.indigo,
                     foregroundColor: Colors.white,
                   ),
-                  onPressed: () {
+                  onPressed: () async {
                     if (_formKey.currentState!.validate()) {
-                      showDialog(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: const Text("Produk berhasil disimpan!"),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text("Nama: $_name"),
-                              Text("Harga: Rp $_price"),
-                              Text("Stok: $_stock"),
-                              Text("Deskripsi: $_description"),
-                              Text("Kategori: $_category"),
-                              Text("Thumbnail: $_thumbnail"),
-                              Text(
-                                  "Unggulan: ${_isFeatured ? "Ya" : "Tidak"}"),
-                            ],
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: const Text("OK"),
-                            ),
-                          ],
-                        ),
+                      final response = await request.postJson(
+                        "http://localhost:8000/create-flutter/",
+                        jsonEncode({
+                          "name": _name,
+                          "price": _price,
+                          "stock": _stock,
+                          "description": _description,
+                          "category": _category,
+                          "thumbnail": _thumbnail,
+                          "is_featured": _isFeatured,
+                        }),
                       );
-                      _formKey.currentState!.reset();
+
+                      if (!mounted) return;
+
+                      if (response['status'] == "success") {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Produk berhasil disimpan!"),
+                          ),
+                        );
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => MyHomePage(),
+                          ),
+                        );
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Gagal menyimpan produk."),
+                          ),
+                        );
+                      }
                     }
                   },
                   child: const Text("Simpan"),

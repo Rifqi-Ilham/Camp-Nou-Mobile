@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:campnou_mobile/menu.dart';
-import 'package:campnou_mobile/product_form.dart';
+import 'package:campnou_mobile/screens/menu.dart';
+import 'package:campnou_mobile/screens/product_form.dart';
+import 'package:campnou_mobile/screens/product_list_entry.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -48,7 +49,22 @@ class LeftDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => const ProductFormPage()),
+                MaterialPageRoute(
+                  builder: (context) => const ProductFormPage(),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.add_reaction_rounded),
+            title: const Text('News List'),
+            onTap: () {
+              // Route to news list page
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NewsEntryListPage(),
+                ),
               );
             },
           ),
